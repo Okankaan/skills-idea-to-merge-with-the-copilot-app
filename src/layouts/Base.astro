@@ -49,10 +49,12 @@ const { title = "Mona's Bookmark Manager App" } = Astro.props;
       }
       :root {
         color-scheme: light dark;
-        --accent: #3b82f6;
-        --border: #8883;
+        --accent: #8065e8;
+        --accent-soft: color-mix(in srgb, var(--accent) 15%, transparent);
+        --border: color-mix(in srgb, currentColor 14%, transparent);
         --muted: color-mix(in srgb, currentColor 60%, transparent);
-        --radius: 0.6rem;
+        --surface: color-mix(in srgb, currentColor 3%, transparent);
+        --radius: 0.75rem;
         --font-body: 'Monaspace Neon', ui-monospace, 'SF Mono', 'Cascadia Code', monospace;
         --font-head: 'Monaspace Xenon', 'Monaspace Neon', ui-monospace, monospace;
       }
@@ -60,35 +62,64 @@ const { title = "Mona's Bookmark Manager App" } = Astro.props;
       body {
         font-family: var(--font-body);
         line-height: 1.5;
-        max-width: 40rem;
+        max-width: 46rem;
+        min-height: 100vh;
         margin: 0 auto;
-        padding: 2.5rem 1.25rem 4rem;
+        padding: 3.5rem 1.25rem 4rem;
+        background:
+          radial-gradient(ellipse at 50% 0, var(--accent-soft), transparent 52%),
+          Canvas;
       }
-      header { margin-bottom: 1.5rem; }
-      h1 { margin: 0 0 0.25rem; font-size: 1.75rem; font-family: var(--font-head); letter-spacing: -0.01em; }
+      header { margin: 0 auto 2rem; max-width: 42rem; }
+      h1 { margin: 0 0 0.4rem; font-size: clamp(1.65rem, 5vw, 2.15rem); font-family: var(--font-head); letter-spacing: -0.035em; }
       .tagline { margin: 0; color: var(--muted); }
+
+      .manager {
+        padding: clamp(1.2rem, 4vw, 2rem);
+        border: 1px solid var(--border);
+        border-radius: 1.2rem;
+        background: color-mix(in srgb, Canvas 92%, var(--accent));
+        box-shadow: 0 1.5rem 4rem color-mix(in srgb, currentColor 8%, transparent);
+      }
+      .eyebrow {
+        margin: 0 0 0.5rem;
+        color: var(--accent);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+      .manager-title {
+        margin: 0;
+        font-family: var(--font-head);
+        font-size: 1.25rem;
+        letter-spacing: -0.02em;
+      }
+      .manager-description { margin: 0.4rem 0 1.25rem; color: var(--muted); font-size: 0.9rem; }
 
       form {
         display: flex;
         flex-wrap: wrap;
-        gap: 0.5rem;
+        gap: 0.65rem;
         align-items: end;
-        margin: 1.5rem 0 0.5rem;
+        margin: 0;
       }
       .field { display: flex; flex-direction: column; gap: 0.35rem; flex: 1 1 16rem; }
       label { font-size: 0.85rem; font-weight: 600; }
       input {
-        padding: 0.6rem 0.7rem;
+        min-height: 2.9rem;
+        padding: 0.65rem 0.8rem;
         border: 1px solid var(--border);
         border-radius: var(--radius);
         font: inherit;
-        background: transparent;
+        background: Canvas;
         color: inherit;
       }
       input:focus-visible,
       button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       button {
-        padding: 0.6rem 1rem;
+        min-height: 2.9rem;
+        padding: 0.65rem 1rem;
         border: 1px solid transparent;
         border-radius: var(--radius);
         background: var(--accent);
@@ -96,23 +127,28 @@ const { title = "Mona's Bookmark Manager App" } = Astro.props;
         font: inherit;
         font-weight: 600;
         cursor: pointer;
+        transition: filter 140ms ease, transform 140ms ease;
       }
-      button:hover { filter: brightness(1.05); }
-      .hint { margin: 0 0 1.5rem; font-size: 0.8rem; color: var(--muted); }
+      button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+      .hint { margin: 0.65rem 0 1.1rem; font-size: 0.78rem; color: var(--muted); }
+      code { color: var(--accent); font-family: var(--font-body); }
+      .status { min-height: 1.35rem; margin: 0 0 0.85rem; color: var(--accent); font-size: 0.8rem; }
+      .status:empty { display: none; }
 
-      #list-header {
+      .list-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 0.75rem;
-        margin: 0.5rem 0;
+        margin: 0 0 0.75rem;
       }
-      .list-title { margin: 0; font-size: 1rem; font-family: var(--font-head); }
+      .list-title { margin: 0; font-size: 0.95rem; font-family: var(--font-head); }
       .clear {
         background: transparent;
         color: inherit;
         border: 1px solid var(--border);
-        padding: 0.35rem 0.7rem;
+        min-height: 2rem;
+        padding: 0.3rem 0.65rem;
         font-size: 0.8rem;
         font-weight: 500;
       }
@@ -123,37 +159,51 @@ const { title = "Mona's Bookmark Manager App" } = Astro.props;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem 0.75rem;
-        padding: 0.75rem 0.9rem;
+        gap: 0.45rem;
+        padding: 0.75rem;
         border: 1px solid var(--border);
         border-radius: var(--radius);
+        background: var(--surface);
       }
-      .bookmark .url { flex: 1 1 12rem; overflow-wrap: anywhere; }
+      .bookmark .url { flex: 1 1 12rem; overflow-wrap: anywhere; color: inherit; text-decoration-color: var(--border); text-underline-offset: 0.2em; }
+      .bookmark .url:hover { color: var(--accent); }
+      .bookmark .separator { color: var(--muted); white-space: pre; }
       .bookmark .slug {
-        font-family: ui-monospace, "SF Mono", monospace;
+        font-family: var(--font-body);
         font-size: 0.85rem;
         padding: 0.15rem 0.5rem;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--accent) 18%, transparent);
+        background: var(--accent-soft);
+        color: var(--accent);
       }
       .bookmark .copy {
         background: transparent;
         color: inherit;
         border: 1px solid var(--border);
+        min-height: 2rem;
         padding: 0.3rem 0.6rem;
         font-size: 0.8rem;
         font-weight: 500;
       }
+      .bookmark .copy:hover { border-color: var(--accent); color: var(--accent); }
       .empty {
         margin: 0;
-        padding: 1.5rem;
+        padding: 1.25rem;
         text-align: center;
         color: var(--muted);
         border: 1px dashed var(--border);
         border-radius: var(--radius);
+        background: var(--surface);
       }
 
-      footer { margin-top: 2.5rem; font-size: 0.8rem; color: var(--muted); }
+      footer { margin: 1.5rem auto 0; max-width: 42rem; font-size: 0.78rem; color: var(--muted); }
+      @media (max-width: 34rem) {
+        body { padding-top: 2.25rem; }
+        form > button { width: 100%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+      }
     </style>
   </head>
   <body>
